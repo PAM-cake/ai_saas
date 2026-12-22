@@ -2,7 +2,7 @@
 
 PAM is a real-time AI teaching platform. You build your own AI tutor ("companion") for any topic, pick its voice and teaching style, and learn by **talking** to it in a live voice conversation.
 
-<!-- Live demo: add your deployed link here, e.g. https://your-app.vercel.app -->
+**Live demo:** [ai-tutor-murex-chi.vercel.app](https://ai-tutor-murex-chi.vercel.app)
 
 ![PAM landing page](docs/screenshots/landing.png)
 
