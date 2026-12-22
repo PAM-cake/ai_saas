@@ -6,10 +6,9 @@
 
 "use client"
 
-import Image from 'next/image';
-import { usePathname,useRouter, useSearchParams } from 'next/navigation'
+import { Search } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react';
-import { formUrlQuery, removeKeysFromUrlQuery } from '@jsmastery/utils';
 
 /**
  * Search Input component for filtering companions
@@ -20,55 +19,46 @@ const Searchinput = () => {
     const pathname = usePathname()
     const router = useRouter();
     const searchParams = useSearchParams();
-    const query = searchParams.get("topic") || "";
 
-    // State for search input value
-    const [search, setSearch] = useState("");
+    // State for search input value, starting from what is already in the URL
+    const [search, setSearch] = useState(searchParams.get("topic") || "");
 
     /**
      * Effect to handle search input changes
-     * Updates URL query parameters with debounced search value
-     * Removes topic parameter when search is empty
+     * Updates the `topic` URL parameter 300ms after the user stops typing
+     * Only navigates when the value actually changed
      */
     useEffect(() => {
+        const current = searchParams.get("topic") || "";
+        const next = search.trim();
+        if (next === current) return;
+
         const delayDebounce = setTimeout(() => {
-            if (search) {
-                // Add search term to URL query parameters
-                const newUrl = formUrlQuery({
-                    params: searchParams.toString(),
-                    key: "topic",
-                    value: search
-                });
-                router.push(newUrl, { scroll: false });
-            } else if (pathname === "/companions") {
-                // Remove topic parameter when search is empty
-                const newUrl = removeKeysFromUrlQuery({
-                    params: searchParams.toString(),
-                    keysToRemove: ["topic"]
-                });
-                router.push(newUrl, { scroll: false });
-            }
+            const params = new URLSearchParams(searchParams.toString());
+            if (next) params.set("topic", next);
+            else params.delete("topic");
+
+            const query = params.toString();
+            router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
         }, 300);
 
+        return () => clearTimeout(delayDebounce);
     },[search, router, searchParams, pathname])
 
   return (
-    <div className='relative border border-black rounded-lg items-center flex gap-2 px-2 py-1 h-fit'>
+    <label className='search-field w-full sm:w-[260px]'>
         {/* Search icon */}
-        <Image
-            src="/icons/search.svg"
-            alt="search"
-            width={15}
-            height={15}
-        />
+        <Search className='size-4 shrink-0 text-ink-tertiary' strokeWidth={2} />
         {/* Search input field */}
         <input
-            placeholder='Search Companion...'
-            className='outline-none'
+            type='search'
+            placeholder='Search companions'
+            className='w-full bg-transparent outline-none placeholder:text-ink-tertiary [&::-webkit-search-cancel-button]:hidden'
+            aria-label='Search companions'
             value={search}
             onChange={(e) => setSearch(e.target.value)}
         />
-    </div>
+    </label>
   )
 }
 

@@ -16,6 +16,23 @@ export const subjectsColors = {
   economics: "#C8FFDF",
 };
 
+// Hard cap for a single voice session. Vapi bills per minute, so every call is
+// ended automatically after this many minutes, no matter what the companion's
+// duration says. Raise it only if you are happy to pay for longer calls.
+export const MAX_SESSION_MINUTES = 10;
+
+// End the call if nobody speaks for this long (avoids paying for idle calls).
+export const SILENCE_TIMEOUT_SECONDS = 30;
+
+// Companions a user can create for free. Billing is a demo (Clerk test mode),
+// so the free tier is generous; paid plans can only raise this, never lower it.
+export const FREE_COMPANION_LIMIT = 10;
+
+// Voice sessions a user can start per rolling 24 hours. This is the main guard
+// against Vapi charges once the app is public: worst case per user per day is
+// MAX_SESSIONS_PER_DAY x MAX_SESSION_MINUTES minutes of calls.
+export const MAX_SESSIONS_PER_DAY = 3;
+
 export const voices = {
   male: { casual: "2BJW5coyhAzSr8STdHbE", formal: "c6SfcYrb2t09NHXiT80T" },
   female: { casual: "ZIlrSGI4jZqobxRKprJz", formal: "sarah" },

@@ -4,19 +4,19 @@ export enum Subject {
   science = "science",
   history = "history",
   coding = "coding",
-  geography = "geography",
   economics = "economics",
-  finance = "finance",
-  business = "business",
 }
 
 export type Companion = {
   id: string;
   name: string;
-  subject: Subject;
+  subject: Subject | string;
   topic: string;
+  voice: string;
+  style: string;
   duration: number;
-  bookmarked: boolean;
+  author: string;
+  created_at?: string;
 };
 
 export interface CreateCompanion {
@@ -35,6 +35,10 @@ export interface GetAllCompanions {
   topic?: string | string[];
 }
 
+export interface SearchParams {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
 export interface CompanionComponentProps {
   companionId: string;
   subject: string;
@@ -42,6 +46,7 @@ export interface CompanionComponentProps {
   name: string;
   userName: string;
   userImage: string;
-  style?: React.CSSProperties;
-  voice?: string;
+  style: string;
+  voice: string;
+  duration: number;
 }

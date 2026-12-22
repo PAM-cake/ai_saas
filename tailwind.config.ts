@@ -5,75 +5,96 @@
  */
 
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
     // Enable dark mode using class strategy
     darkMode: ["class"],
     // Define content paths for Tailwind to scan
     content: [
-        "./pages/**/*.{js,ts,jsx,tsx,mdx}",
         "./components/**/*.{js,ts,jsx,tsx,mdx}",
         "./app/**/*.{js,ts,jsx,tsx,mdx}",
     ],
     theme: {
         extend: {
-            // Custom color palette using CSS variables
+            // Colors map directly to the CSS variables in app/globals.css
+            // (they are hex/oklch values, so they must not be wrapped in hsl())
             colors: {
-                background: 'hsl(var(--background))',
-                foreground: 'hsl(var(--foreground))',
+                // Apple-style palette (see :root in app/globals.css)
+                canvas: 'var(--canvas)',
+                surface: 'var(--surface)',
+                ink: {
+                    DEFAULT: 'var(--ink)',
+                    secondary: 'var(--ink-secondary)',
+                    tertiary: 'var(--ink-tertiary)',
+                },
+                brand: {
+                    DEFAULT: 'var(--brand)',
+                    hover: 'var(--brand-hover)',
+                    link: 'var(--brand-link)',
+                },
+                hairline: 'var(--hairline)',
+                background: 'var(--background)',
+                foreground: 'var(--foreground)',
+                // Brand call-to-action colors
+                cta: 'var(--cta)',
+                'cta-gold': 'var(--cta-gold)',
                 // Card component colors
                 card: {
-                    DEFAULT: 'hsl(var(--card))',
-                    foreground: 'hsl(var(--card-foreground))'
+                    DEFAULT: 'var(--card)',
+                    foreground: 'var(--card-foreground)'
                 },
                 // Popover component colors
                 popover: {
-                    DEFAULT: 'hsl(var(--popover))',
-                    foreground: 'hsl(var(--popover-foreground))'
+                    DEFAULT: 'var(--popover)',
+                    foreground: 'var(--popover-foreground)'
                 },
                 // Primary brand colors
                 primary: {
-                    DEFAULT: 'hsl(var(--primary))',
-                    foreground: 'hsl(var(--primary-foreground))'
+                    DEFAULT: 'var(--primary)',
+                    foreground: 'var(--primary-foreground)'
                 },
                 // Secondary brand colors
                 secondary: {
-                    DEFAULT: 'hsl(var(--secondary))',
-                    foreground: 'hsl(var(--secondary-foreground))'
+                    DEFAULT: 'var(--secondary)',
+                    foreground: 'var(--secondary-foreground)'
                 },
                 // Muted/disabled state colors
                 muted: {
-                    DEFAULT: 'hsl(var(--muted))',
-                    foreground: 'hsl(var(--muted-foreground))'
+                    DEFAULT: 'var(--muted)',
+                    foreground: 'var(--muted-foreground)'
                 },
                 // Accent colors for highlights
                 accent: {
-                    DEFAULT: 'hsl(var(--accent))',
-                    foreground: 'hsl(var(--accent-foreground))'
+                    DEFAULT: 'var(--accent)',
+                    foreground: 'var(--accent-foreground)'
                 },
                 // Destructive/error state colors
                 destructive: {
-                    DEFAULT: 'hsl(var(--destructive))',
-                    foreground: 'hsl(var(--destructive-foreground))'
+                    DEFAULT: 'var(--destructive)',
+                    foreground: 'var(--destructive-foreground)'
                 },
                 // Border and input colors
-                border: 'hsl(var(--border))',
-                input: 'hsl(var(--input))',
-                ring: 'hsl(var(--ring))',
-                // Chart color palette
-                chart: {
-                    '1': 'hsl(var(--chart-1))',
-                    '2': 'hsl(var(--chart-2))',
-                    '3': 'hsl(var(--chart-3))',
-                    '4': 'hsl(var(--chart-4))',
-                    '5': 'hsl(var(--chart-5))'
-                }
+                border: 'var(--border)',
+                input: 'var(--input)',
+                ring: 'var(--ring)',
             },
             // Custom border radius values
             borderRadius: {
                 lg: 'var(--radius)',
                 md: 'calc(var(--radius) - 2px)',
-                sm: 'calc(var(--radius) - 4px)'
+                sm: 'calc(var(--radius) - 4px)',
+                '4xl': '2rem',
+                card: '22px',
+            },
+            // Min-width breakpoints used as `min-lg:`, `min-md:`, `min-2xl:`
+            screens: {
+                'min-md': '768px',
+                'min-lg': '1024px',
+                'min-2xl': '1536px',
+            },
+            fontFamily: {
+                sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'var(--font-inter)', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
             },
             // Custom animation keyframes
             keyframes: {
@@ -95,5 +116,5 @@ export default {
         }
     },
     // Add animation plugin for smooth transitions
-    plugins: [require("tailwindcss-animate")],
+    plugins: [tailwindcssAnimate],
 } satisfies Config;

@@ -1,81 +1,76 @@
-import { getCompanion, deleteCompanion } from "@/lib/actions/companion.actions";
-import { getSubjectColor } from "@/lib/utils";
+import { getCompanion } from "@/lib/actions/companion.actions";
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import Image from "next/image";
+import Link from "next/link";
+import { ChevronLeft, Clock } from "lucide-react";
+import SubjectIcon from "@/components/SubjectIcon";
 import CompanionComponent from "@/components/CompanionComponent";
-import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import DeleteCompanionButton from "@/components/DeleteCompanionButton";
 
 interface CompanionSessionPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 const CompanionSession = async ({ params }: CompanionSessionPageProps) => {
+  const { id } = await params;
+
   const user = await currentUser();
   if (!user) redirect("/sign-in");
 
-  const companion = await getCompanion(params.id);
-  if (!companion) redirect("/");
-  
+  const companion = await getCompanion(id);
+  if (!companion) redirect("/companions");
+
   if (companion.author !== user.id) {
-    redirect("/");
+    redirect("/companions");
   }
 
   return (
-    <main>
-      <article className="flex rounded-border justify-between p-6 max-md:flex-col">
-        <div className="flex items-center gap-2">
-          <div className="size-[72px] flex items-center justify-center rounded-lg max-md:hidden" style={{ backgroundColor: getSubjectColor(companion.subject) }}>
-            <Image 
-              src={`/icons/${companion.subject.toLowerCase()}.svg`}
-              alt={companion.subject}
-              width={35}
-              height={35}
-              priority
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <p className="font-bold text-2xl">
+    <main className="gap-6">
+      {/* Back link */}
+      <Link href="/companions" className="link-chevron w-fit text-[15px] fade-up">
+        <ChevronLeft className="size-4" /> Companions
+      </Link>
+
+      {/* Companion header */}
+      <header className="flex items-start justify-between gap-4 fade-up">
+        <div className="flex items-center gap-4 min-w-0">
+          <SubjectIcon subject={companion.subject} size={64} className="max-sm:hidden" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[clamp(1.75rem,3.5vw,2.5rem)] break-words">
                 {companion.name}
-              </p>
-              <div className="subject-badge max-sm:hidden">
-                {companion.subject}
-              </div>
+              </h1>
+              <span className="chip">{companion.subject}</span>
             </div>
-            <p className="text-lg">
+            <p className="text-[17px] text-ink-secondary">
               {companion.topic}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="items-start text-2xl max-md:hidden">
-            {companion.duration} minutes
-          </div>
-          <form action={async () => {
-            'use server'
-            await deleteCompanion(companion.id);
-            redirect('/my-journey');
-          }}>
-            <Button variant="destructive" size="icon">
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </form>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="flex items-center gap-1.5 text-[15px] text-ink-secondary max-md:hidden">
+            <Clock className="size-4" strokeWidth={1.75} />
+            {companion.duration} min
+          </span>
+          <DeleteCompanionButton id={companion.id} name={companion.name} redirectTo="/companions" />
         </div>
-      </article>
+      </header>
+
+      <div className="fade-up fade-up-delay-1">
       <CompanionComponent
         companionId={companion.id}
         subject={companion.subject}
         topic={companion.topic}
         name={companion.name}
-        userName={user.firstName || "User"}
-        userImage={user.imageUrl || "/default-avatar.png"}
+        userName={user.firstName || user.username || "You"}
+        userImage={user.imageUrl}
         style={companion.style}
         voice={companion.voice}
+        duration={companion.duration}
       />
+      </div>
     </main>
   );
 };

@@ -5,7 +5,7 @@
  */
 
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
     Select,
     SelectContent,
@@ -14,9 +14,7 @@ import {
     SelectValue,
 } from "./ui/select";
 import { subjects } from "@/constants";
-import { useRouter } from "next/navigation";
-import { useSearchParams } from "next/navigation";
-import { formUrlQuery, removeKeysFromUrlQuery } from "@jsmastery/utils";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 /**
  * Subject Filter component for filtering companions by subject
@@ -25,53 +23,34 @@ import { formUrlQuery, removeKeysFromUrlQuery } from "@jsmastery/utils";
  */
 const SubjectFilter = () => {
     const router = useRouter();
+    const pathname = usePathname();
     const searchParams = useSearchParams();
-    const query = searchParams.get("subject") || "";
-
-    // State for selected subject
-    const [subject, setSubject] = useState(query);
+    const subject = searchParams.get("subject") || "";
 
     /**
-     * Effect to handle subject selection changes
-     * Updates URL query parameters with selected subject
-     * Removes subject parameter when "all" is selected
+     * Updates the `subject` URL parameter when a new subject is picked
+     * Removes the parameter when "all" is selected
      */
-    useEffect(() => {
-        const updateUrl = () => {
-            let newUrl = "";
-            if (subject === "all") {
-                // Remove subject parameter when "all" is selected
-                newUrl = removeKeysFromUrlQuery({
-                    params: searchParams.toString(),
-                    keysToRemove: ["subject"],
-                });
-            } else if (subject) {
-                // Add selected subject to URL query parameters
-                newUrl = formUrlQuery({
-                    params: searchParams.toString(),
-                    key: "subject",
-                    value: subject,
-                });
-            }
-            router.push(newUrl, { scroll: false });
-        };
+    const handleChange = (value: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (value === "all") params.delete("subject");
+        else params.set("subject", value);
 
-        // Debounce URL updates
-        const timeoutId = setTimeout(updateUrl, 100);
-        return () => clearTimeout(timeoutId);
-    }, [subject, searchParams, router]);
+        const query = params.toString();
+        router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    };
 
     return (
-        <Select onValueChange={setSubject} value={subject}>
+        <Select onValueChange={handleChange} value={subject || "all"}>
             {/* Select trigger with placeholder */}
-            <SelectTrigger className="input capitalize">
+            <SelectTrigger className="h-10 w-full sm:w-[170px] rounded-full border-0 bg-black/[0.05] px-4 text-[15px] capitalize shadow-none focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
                 <SelectValue placeholder="Subject" />
             </SelectTrigger>
             {/* Select content with options */}
-            <SelectContent>
-                <SelectItem value="all">All subjects</SelectItem>
+            <SelectContent className="rounded-2xl border-hairline bg-white p-1 shadow-[0_12px_40px_rgba(0,0,0,0.12)]">
+                <SelectItem value="all" className="rounded-lg py-2 text-[15px]">All subjects</SelectItem>
                 {subjects.map((subject) => (
-                    <SelectItem key={subject} value={subject} className="capitalize">
+                    <SelectItem key={subject} value={subject} className="rounded-lg py-2 text-[15px] capitalize">
                         {subject}
                     </SelectItem>
                 ))}

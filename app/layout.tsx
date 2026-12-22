@@ -4,21 +4,39 @@
  */
 
 import type { Metadata } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
-// Initialize the Bricolage Grotesque font with Latin subset
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Apple devices render the system font (SF Pro); everyone else gets Inter
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
 // Define metadata for the application
 export const metadata: Metadata = {
-  title: "PAM",
-  description: "Real-time AI Teaching Platform",
+  title: "PAM | Real-time AI Teaching Platform",
+  description: "Build your own AI learning companions and learn any topic through natural voice conversations.",
+};
+
+// Clerk's sign-in, profile and pricing widgets, styled to match the app
+const clerkAppearance = {
+  variables: {
+    colorPrimary: "#0071e3",
+    colorText: "#1d1d1f",
+    colorTextSecondary: "#6e6e73",
+    colorBackground: "#ffffff",
+    colorInputBackground: "#ffffff",
+    borderRadius: "12px",
+    fontFamily: "inherit",
+  },
+  elements: {
+    card: { boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08)", border: "none" },
+    formButtonPrimary: { borderRadius: "980px", textTransform: "none" as const, fontSize: "15px" },
+  },
 };
 
 /**
@@ -34,11 +52,14 @@ export default function RootLayout({
 }>) {
   return (
       <html lang="en">
-        <body className={`${bricolage.variable} antialiased`}>
-        {/* Clerk authentication provider with custom primary color */}
-        <ClerkProvider appearance={{variables: {colorPrimary: "#fe5933"}}}>
+        <body className={`${inter.variable} min-h-screen flex flex-col`}>
+        {/* Clerk authentication provider */}
+        <ClerkProvider appearance={clerkAppearance} afterSignOutUrl="/">
           <Navbar />
-          {children}
+          <div className="flex-1">
+            {children}
+          </div>
+          <Footer />
         </ClerkProvider>
         </body>
       </html>

@@ -1,11 +1,11 @@
 /**
  * Navbar Component
- * Main navigation bar component with authentication controls
+ * Translucent, sticky navigation bar with authentication controls
  * Displays logo, navigation items, and sign-in/user button
  */
 
 import Link from "next/link";
-import { SignInButton, UserButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { SignInButton, SignUpButton, UserButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import Navitems from "./Navitems";
 
 /**
@@ -14,33 +14,46 @@ import Navitems from "./Navitems";
  */
 const Navbar = () => {
   return (
-    <nav className="navbar">
-      {/* Logo/Home link */}
-      <Link href="/">
-        <h1 className="text-3xl font-bold" style={{ color: '#fe5933' }}>
+    <header className="nav-glass">
+      <div className="mx-auto flex h-12 w-full max-w-[1080px] items-center justify-between gap-6 px-6 max-sm:px-4">
+        {/* Logo/Home link */}
+        <Link href="/" className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.02em] text-ink">
+          <span className="flex size-6 items-center justify-center rounded-[7px] bg-ink">
+            <span className="flex items-end gap-[2px]">
+              <span className="h-[6px] w-[2px] rounded-full bg-white" />
+              <span className="h-[11px] w-[2px] rounded-full bg-white" />
+              <span className="h-[8px] w-[2px] rounded-full bg-white" />
+            </span>
+          </span>
           PAM
-        </h1>
-      </Link>
-      {/* Navigation items and auth controls */}
-      <div className="flex items-center gap-8">
-        {/* Navigation menu items */}
-        <Navitems />
-        {/* User button for signed-in users */}
-        <SignedIn>
-          <UserButton afterSignOutUrl="/" />
-        </SignedIn>
-        {/* Sign in button for signed-out users */}
-        <SignedOut>
-          <div className="flex gap-4">
+        </Link>
+
+        {/* Navigation menu items (desktop) */}
+        <Navitems className="max-sm:hidden" />
+
+        {/* Auth controls */}
+        <div className="flex items-center gap-3">
+          <SignedIn>
+            <UserButton appearance={{ elements: { avatarBox: { width: 28, height: 28 } } }} />
+          </SignedIn>
+          <SignedOut>
             <SignInButton mode="modal">
-              <button className="text-sm font-medium">
-                Sign In
+              <button className="nav-link cursor-pointer">
+                Sign in
               </button>
             </SignInButton>
-          </div>
-        </SignedOut>
+            <SignUpButton mode="modal">
+              <button className="btn-pill btn-pill-sm !py-[5px] !text-[13px]">
+                Get started
+              </button>
+            </SignUpButton>
+          </SignedOut>
+        </div>
       </div>
-    </nav>
+
+      {/* Navigation menu items (phones), scrollable row */}
+      <Navitems className="sm:hidden overflow-x-auto no-scrollbar px-4 pb-2.5" />
+    </header>
   );
 };
 

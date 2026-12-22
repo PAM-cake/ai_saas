@@ -1,50 +1,39 @@
 /**
  * CTA (Call to Action) Component
- * Promotional section encouraging users to create a new learning companion
- * Displays descriptive text, illustration, and action button
+ * Dark promotional card encouraging users to create a new learning companion
  */
 
-import Image from "next/image"
 import Link from "next/link"
+import { Plus } from "lucide-react"
+import { subjects } from "@/constants"
+import { cn } from "@/lib/utils"
+import SubjectIcon from "@/components/SubjectIcon"
 
 /**
  * CTA component that promotes companion creation
- * @returns A promotional section with text, image, and action button
+ * @param className - Optional extra classes for the section
+ * @returns A promotional card with text, subject icons, and action button
  */
-const CTA = () => {
+const CTA = ({ className }: { className?: string }) => {
   return (
-    <section className="cta-section">
-      {/* Promotional badge */}
-      <div className="cta-badge">
-        Start learning your way.
+    <section className={cn("card-dark flex flex-col items-start gap-5 p-8 max-sm:p-6", className)}>
+      {/* Subject icons */}
+      <div className="flex -space-x-2">
+        {subjects.slice(0, 5).map((subject) => (
+          <SubjectIcon key={subject} subject={subject} size={40} className="ring-4 ring-ink" />
+        ))}
       </div>
-      {/* Main heading */}
-      <h2 className="text-3xl font-bold">
-        Build and Personalize Learning Companion
-      </h2>
-      {/* Descriptive text */}
-      <p>
-        Pick a name, subject, voice, & personality - and start learning through voice conversations that feel natural and fun.
-      </p>
-      {/* Promotional illustration */}
-      <Image
-        src="/images/cta.svg"
-        alt="cta"
-        width={362}
-        height={232}
-      />
-      {/* Action button with icon */}
-      <button className="btn-primary">
-        <Image
-          src="/icons/plus.svg"
-          alt="plus"
-          width={12}
-          height={12}
-        />
-        <Link href="/companions/new">
-          <p>Build a New Companion</p>
-        </Link>
-      </button>
+      <div className="flex flex-col gap-2">
+        <h2 className="!text-white text-[28px]">Build a new companion.</h2>
+        <p className="text-[17px] text-white/70">
+          Pick a subject, a voice and a teaching style, then start learning through a natural conversation.
+        </p>
+      </div>
+      {/* Action button */}
+      <Link href="/companions/new" className="btn-pill bg-white !text-ink hover:!bg-white/90">
+        <Plus className="size-4" strokeWidth={2.25} />
+        New companion
+      </Link>
     </section>
   )
 }

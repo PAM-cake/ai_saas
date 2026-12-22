@@ -5,15 +5,10 @@
  */
 
 import CompanionList from "@/components/CompanionList"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { getUserCompanions, getUserSessions } from "@/lib/actions/companion.actions"
+import { getUserCompanions, getUserSessionCount, getUserSessions } from "@/lib/actions/companion.actions"
 import { currentUser } from "@clerk/nextjs/server"
 import Image from "next/image"
+import { CircleCheck, GraduationCap } from "lucide-react"
 import { redirect } from "next/navigation"
 
 /**
@@ -28,91 +23,66 @@ const ProfilePage = async () => {
   if(!user) redirect('/sign-in')
 
   // Fetch user's companions and session history
-  const companions = await getUserCompanions(user.id)
-  const sessionsHistory = await getUserSessions(user.id)
+  const [companions, sessionsHistory, sessionCount] = await Promise.all([
+    getUserCompanions(user.id),
+    getUserSessions(user.id),
+    getUserSessionCount(user.id),
+  ])
+
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username || "Learner"
+  const email = user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress
 
   return (
-    <main className="min-lg:w-3/4">
-      {/* User profile section with avatar and stats */}
-      <section className="flex justify-between gap-4 max-sm:flex-col items-center">
-        {/* User information */}
-        <div className="flex gap-4 items-center">
-              <Image
-                src={user.imageUrl}
-                alt={user.firstName!}
-                width={110}
-                height={110}
-              />
-              <div className="flex flex-col gap-2 ">
-                  <h1 className="font-bold text-2xl">
-                      {user.firstName}{user.lastName}
-                  </h1>
-                  <p className="text-sm text-muted-foreground">
-                      {user.emailAddresses[0].emailAddress}
-                  </p>
-              </div>
-        </div>
-        {/* Learning statistics */}
-        <div className="flex gap-4 ">
-              {/* Completed lessons counter */}
-              <div className="border border-black rounded-lg p-3 gap-2 flex flex-col">
-                <div className="flex gap-2 items-center">
-                    <Image
-                    src="/icons/check.svg"
-                    alt="checkmark"
-                    width={22}
-                    height={22}
-                    />
-                    <p className="text-2x font-bold ">
-                        {sessionsHistory.length}
-                    </p>
-                </div>
-                <div>
-                  Lessons Completed
-                </div>
-              </div>
-              {/* Created companions counter */}
-              <div className="border border-black rounded-lg p-3 gap-2 flex flex-col">
-                <div className="flex gap-2 items-center">
-                    <Image
-                    src="/icons/cap.svg"
-                    alt="cap"
-                    width={22}
-                    height={22}
-                    />
-                    <p className="text-2x font-bold ">
-                        {companions.length}
-                    </p>
-                </div>
-                <div>
-                  Lessons Completed
-                </div>
-              </div>
+    <main>
+      {/* Profile header */}
+      <section className="flex items-center gap-5 fade-up max-sm:flex-col max-sm:items-start">
+        <Image
+          src={user.imageUrl}
+          alt={fullName}
+          width={88}
+          height={88}
+          className="rounded-full"
+        />
+        <div className="flex flex-col gap-1">
+          <p className="eyebrow">My Journey</p>
+          <h1>{fullName}</h1>
+          {email && (
+            <p className="text-[15px] text-ink-secondary">
+              {email}
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Learning history accordion */}
-      <Accordion type="multiple" defaultValue={[]}>
-        {/* Recent sessions section */}
-        <AccordionItem value="recent">
-          <AccordionTrigger className="text-2xl font-bold">
-            Recent Sessions
-          </AccordionTrigger>
-          <AccordionContent>
-            <CompanionList title="Recent Sessions" companions={sessionsHistory} />
-          </AccordionContent>
-        </AccordionItem>
-        {/* User's companions section */}
-        <AccordionItem value="companions">
-          <AccordionTrigger className="text-2xl font-bold">
-            My Companions{`(${companions.length})`}
-          </AccordionTrigger>
-          <AccordionContent>
-            <CompanionList title="My Companions" companions={companions} />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-      
+      {/* Learning statistics */}
+      <section className="grid grid-cols-2 gap-4 max-sm:grid-cols-1 fade-up fade-up-delay-1">
+        {[
+          { icon: CircleCheck, value: sessionCount, label: "Lessons completed" },
+          { icon: GraduationCap, value: companions.length, label: "Companions created" },
+        ].map(({ icon: Icon, value, label }) => (
+          <div key={label} className="card flex flex-col gap-3 p-7">
+            <Icon className="size-6 text-brand" strokeWidth={1.75} />
+            <p className="text-[56px] font-semibold leading-none tracking-[-0.04em] tabular-nums">{value}</p>
+            <p className="text-[15px] text-ink-secondary">{label}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* Learning history */}
+      <div className="fade-up fade-up-delay-2">
+        <CompanionList
+          title="Recent sessions"
+          companions={sessionsHistory}
+          emptyText="Finish a voice session and it will show up here."
+        />
+      </div>
+      <div className="fade-up fade-up-delay-3">
+        <CompanionList
+          title={`My companions (${companions.length})`}
+          companions={companions}
+          emptyText="You haven't built any companions yet."
+        />
+      </div>
     </main>
   )
 }
